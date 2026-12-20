@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+.claude/plan/
+.claude/settings.local.json
+.superpowers/
