@@ -281,3 +281,9 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Date:** 2026-12-21 · **Status:** Accepted · **Area:** stack
 - **Decision:** The latest major versions at setup: TypeScript 7, tsup 9, vitest 5, zod 4. `skipLibCheck` is on, so a type bug inside a dependency can't block our type check.
 - **Trade-off:** Newer majors have fewer examples online. They were the current releases, and nothing older was needed.
+
+## D-044: File tools refuse unclear input instead of guessing
+- **Date:** 2026-12-21 · **Status:** Accepted · **Area:** tools
+- **Decision:** `edit_file` refuses an empty `old_text` (it would "match" everywhere) and points to `write_file`. `read_file` refuses a folder (pointing to `bash` with `ls`), a `start_line` past the end of the file, and an `end_line` before `start_line`. An `end_line` past the end is cut to the last line. `write_file` reports its size in bytes, not characters. Missing files become `file not found: <path>` through a shared `notFound` helper.
+- **Alternatives:** Treating an empty `old_text` as "insert at the start", or returning an empty string for out-of-range lines: both hide the model's mistake.
+- **In one line:** Every refusal says what to do instead, so the model can correct itself (D-027).
