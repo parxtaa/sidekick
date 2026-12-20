@@ -294,3 +294,14 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** Passing the terminal's stdin through: commands like `git commit` would open an editor and freeze the agent.
 - **Trade-off:** Commands that need input can't be run; that is intended.
 - **In one line:** A tool call must always come back, even if the command misbehaves.
+
+## D-046: CLI arguments and system prompt details
+- **Date:** 2026-12-21 · **Status:** Accepted · **Area:** cli
+- **Decision:**
+  - Provider names live in `src/providers/names.ts`, so parsing arguments doesn't load the network code. `presets.ts` imports them from there.
+  - Stray positional arguments are refused: a task must be given with `-p`, so a mistyped flag can't quietly become a prompt.
+  - `--help` / `-h` print usage.
+  - The system prompt has three short parts (role, environment, eight working rules), with project notes last under `# Project notes`.
+- **Alternatives:** `sidekick "task"` as a shortcut for `-p`: handy, but it hides mistyped flags.
+- **Trade-off:** Typing `-p` every time.
+- **In one line:** Short prompts suit small free models; strict arguments fail loudly.
