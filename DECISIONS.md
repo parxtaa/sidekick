@@ -287,3 +287,10 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Decision:** `edit_file` refuses an empty `old_text` (it would "match" everywhere) and points to `write_file`. `read_file` refuses a folder (pointing to `bash` with `ls`), a `start_line` past the end of the file, and an `end_line` before `start_line`. An `end_line` past the end is cut to the last line. `write_file` reports its size in bytes, not characters. Missing files become `file not found: <path>` through a shared `notFound` helper.
 - **Alternatives:** Treating an empty `old_text` as "insert at the start", or returning an empty string for out-of-range lines: both hide the model's mistake.
 - **In one line:** Every refusal says what to do instead, so the model can correct itself (D-027).
+
+## D-045: `bash` details: no stdin, a 2-second grace after killing, no exit code once stopped
+- **Date:** 2026-12-21 · **Status:** Accepted · **Area:** tools
+- **Decision:** Commands get no stdin (`stdio: 'ignore'`), so anything that waits for input sees end-of-file instead of hanging; the description tells the model to use non-interactive flags. After a timeout or cancel, the tool waits for the pipes to close, but at most 2 seconds, in case a process escaped the group (for example with `setsid`). A stopped command returns `timed out after Ns` or `cancelled`, then whatever it printed, with no exit code.
+- **Alternatives:** Passing the terminal's stdin through: commands like `git commit` would open an editor and freeze the agent.
+- **Trade-off:** Commands that need input can't be run; that is intended.
+- **In one line:** A tool call must always come back, even if the command misbehaves.
