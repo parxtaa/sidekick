@@ -335,3 +335,16 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 ## D-050: How the loop shows tool calls that fail before they start
 - **Date:** 2026-12-22 · **Status:** Accepted · **Area:** agent loop
 - **Decision:** For unknown tools, bad JSON and schema failures, the UI still gets `toolStart` (with the tool's name as the summary) followed by `toolEnd` with the error, so the user sees every call the model tried. Unknown-tool errors list the available tools to help the model recover. A summary comes from `tool.summarize`, and only after the arguments are valid.
+
+## D-051: How the CLI shows a session
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** cli
+- **Decision:**
+  - Each tool call prints `→ <summary>` on stderr. Only failed results are shown to the user, as their first line; successful results go to the model only.
+  - Before any stderr line, a half-finished stdout line is ended with a newline.
+  - When stdin isn't a terminal, each answer read is echoed to stderr, so a piped session's log reads like a typed one.
+  - Chat mode prints one header line (model and folder) and the prompt `> `. `/exit` or end of input quits.
+  - A provider error in chat mode is printed, and the chat goes on.
+  - Unexpected crashes print the stack trace and exit 1.
+- **Alternatives:** Printing every tool result: noisy, and file contents would scroll past.
+- **Trade-off:** Users can't see what a successful `read_file` or `bash` returned (week 2's diffs and output display can revisit this).
+- **In one line:** The terminal shows what the agent is doing, not everything it reads.
