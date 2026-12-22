@@ -324,3 +324,14 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
   - A missing call id falls back to `call_<index>`.
   - Error bodies are cut to 2,000 characters.
 - **Trade-off:** None worth noting; these are small defaults.
+
+## D-049: Each model request gets a snapshot of the conversation
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** agent loop
+- **Context:** The loop keeps adding to one `messages` array. Passing that same array to the provider meant a recorded request changed after it was sent (a test caught this).
+- **Decision:** `runTurn` passes `[...messages]` in each request. The copy is shallow: messages themselves are never changed after they're added.
+- **Trade-off:** One array copy per model call, which costs nothing next to a network call.
+- **In one line:** A request is a record of what was sent, so it must not change afterwards.
+
+## D-050: How the loop shows tool calls that fail before they start
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** agent loop
+- **Decision:** For unknown tools, bad JSON and schema failures, the UI still gets `toolStart` (with the tool's name as the summary) followed by `toolEnd` with the error, so the user sees every call the model tried. Unknown-tool errors list the available tools to help the model recover. A summary comes from `tool.summarize`, and only after the arguments are valid.
