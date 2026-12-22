@@ -40,7 +40,7 @@ Every choice made while building it is in [DECISIONS.md](../DECISIONS.md). This 
 
 - **Zero budget.** No paid API keys. Development and tests run against a scripted fake model. Real runs use free options: OpenRouter's free models (about 50 requests a day, 20 a minute) and local models through Ollama.
 - **About 4 weeks** to a working, published first version.
-- **Agents write most of the code; the owner owns the design.** The owner writes the agent loop and the stream parser by hand (D-005).
+- **Agents write the code; the owner owns the design and reviews every change** (D-047).
 - **TypeScript on Node.js.**
 - **Public sources only.**
 
@@ -156,7 +156,7 @@ Almost everything is tested against the scripted fake model, so tests are free, 
 
 **Working rules**
 
-- The owner writes the agent loop and the stream parser by hand. Agents write their tests and can review them.
+- Agents write the code, including the agent loop and the stream parser; the owner reviews it (D-047).
 - Before each feature, the owner writes a short spec in `docs/specs/`: what it does and why.
 - No code is merged until the owner can explain it.
 - Each design choice and its trade-off goes in [DECISIONS.md](../DECISIONS.md).

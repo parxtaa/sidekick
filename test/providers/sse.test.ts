@@ -1,5 +1,3 @@
-// Tests for the SSE parser. The owner writes src/providers/sse.ts by hand (D-005);
-// agents may change these tests but never the implementation.
 import { expect, test } from 'vitest';
 import { parseSSE } from '../../src/providers/sse';
 import { streamOf } from '../helpers/streams';

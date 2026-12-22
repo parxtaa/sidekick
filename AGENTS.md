@@ -21,11 +21,9 @@ Whenever you choose something someone could reasonably have chosen differently (
 - Refer to decisions by number in commit messages and code comments where it helps, for example `// D-025: resolve symlinks`.
 - Questions you can't decide go in **Open questions** at the end of DECISIONS.md. Don't guess.
 
-## Rule 2: The owner writes the loop and the stream parser
+## Rule 2: Keep code plain enough for the owner to explain
 
-The owner writes the implementations of `src/agent/loop.ts` and `src/providers/sse.ts` by hand (D-005). You may write and change their **tests**, and review the owner's code, but don't write or rewrite their implementation, even if asked by a plan step. Stop and hand back to the owner instead.
-
-No code counts as done until the owner can explain it out loud. Keep code plain: no clever abstractions, no needless generics.
+The owner reviews all code and must be able to explain it (D-047; this replaces D-005, under which the owner hand-wrote the loop and the parser). Keep code plain: no clever abstractions, no needless generics, and comments that say *why*. This matters most in `src/agent/loop.ts` and `src/providers/sse.ts`, the core of the harness.
 
 ## Hard constraints
 
@@ -52,9 +50,9 @@ node dist/cli.js --provider scripted --script <file.json> -p "task"
 ```
 src/
   types.ts                  shared message / tool-call types (D-020)
-  providers/                Provider interface, SSE parser (owner), OpenAI-compatible, scripted fake, presets
+  providers/                Provider interface, SSE parser, OpenAI-compatible, scripted fake, presets
   tools/                    Tool interface, path guard, read_file, write_file, edit_file, bash
-  agent/                    agent loop (owner), system prompt
+  agent/                    agent loop, system prompt
   cli/                      argument parsing and the chat / one-shot entry point
 test/                       mirrors src/; fixtures in test/fixtures/
 ```

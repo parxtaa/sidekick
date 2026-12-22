@@ -65,7 +65,7 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **In one line:** "The fake model makes loop tests deterministic and free."
 
 ## D-005: The owner writes the agent loop and the stream parser by hand
-- **Date:** 2026-12-21 · **Status:** Accepted · **Area:** process
+- **Date:** 2026-12-21 · **Status:** Superseded by D-047 · **Area:** process
 - **Context:** The loop and the parser are the heart of the harness; the maintainer must know them line by line.
 - **Decision:** The agent loop (`src/agent/loop.ts`) and the SSE parser (`src/providers/sse.ts`) are written by the owner. Agents may write their tests and review them, but never their implementation. No code is merged until the owner can explain it out loud.
 - **Alternatives:** Agents write everything: faster, but the owner would then maintain a core they didn't write.
@@ -305,3 +305,11 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** `sidekick "task"` as a shortcut for `-p`: handy, but it hides mistyped flags.
 - **Trade-off:** Typing `-p` every time.
 - **In one line:** Short prompts suit small free models; strict arguments fail loudly.
+
+## D-047: Agents write the loop and the parser too; the owner reviews them
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** process
+- **Context:** D-005 kept `src/agent/loop.ts` and `src/providers/sse.ts` for the owner to write by hand. The owner decided to drop that rule.
+- **Decision:** Agents may write every file, including those two. The owner reviews them. "No code is merged until the owner can explain it" still holds, so these files must stay especially plain and well commented.
+- **Alternatives:** Keep D-005 (slower, owner writes both), or the owner writes only the loop.
+- **Trade-off:** The owner learns the core by reading and reviewing instead of writing.
+- **In one line:** The owner reviews everything; nobody's hand is reserved for a file.

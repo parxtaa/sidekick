@@ -1,5 +1,3 @@
-// Tests for the agent loop. The owner writes src/agent/loop.ts by hand (D-005);
-// agents may change these tests but never the implementation.
 import { beforeEach, expect, test } from 'vitest';
 import { z } from 'zod';
 import { runTurn, type AgentOptions, type AgentUI } from '../../src/agent/loop';

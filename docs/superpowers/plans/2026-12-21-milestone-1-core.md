@@ -17,7 +17,7 @@
 - Arguments are parsed with `node:util` `parseArgs` and input is read with `node:readline`.
 - No paid API keys. Automated tests use only the scripted fake and injected `fetch`; no test touches the network.
 - API keys come only from environment variables (`OPENROUTER_API_KEY`, `SIDEKICK_API_KEY`) and are never written to files.
-- **The owner writes the implementations of `src/agent/loop.ts` (Task 7) and `src/providers/sse.ts` (Task 3).** Agents write those tests only and then stop for the owner.
+- ~~The owner writes `loop.ts` and `sse.ts`~~: superseded on 2026-12-22 by D-047; agents implement Tasks 3 and 7, and the owner reviews them.
 - Package name `sidekick-agent`, binary `sidekick`, MIT license.
 - Default turn limit 50; `bash` default timeout 120 seconds.
 - **Every task ends with a "record decisions" step.** Any choice not already in DECISIONS.md gets a new entry in the same commit.
