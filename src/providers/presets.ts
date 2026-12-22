@@ -7,7 +7,7 @@ import type { Provider } from './types';
 export { PROVIDER_NAMES, type ProviderName };
 
 /** A free OpenRouter model with tool calling. Chosen and dated in D-034. */
-export const DEFAULT_OPENROUTER_MODEL = 'PLACEHOLDER:free';
+export const DEFAULT_OPENROUTER_MODEL = 'z-ai/glm-5.3:free';
 
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const OLLAMA_BASE_URL = 'http://localhost:11434/v1';

@@ -224,9 +224,13 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Decision:** There is no default Ollama model. The CLI errors with a hint to run `ollama list`.
 - **Alternatives:** A hard-coded default such as a 7B coder model, which may not be installed.
 
-## D-034: Default OpenRouter model
-- **Date:** 2026-12-21 · **Status:** Pending (decided in Milestone 1, Task 9) · **Area:** providers
-- **Decision:** A free OpenRouter model that supports tool calling, picked by querying `https://openrouter.ai/api/v1/models` for ids ending in `:free` whose `supported_parameters` include `tools`, then confirmed by the live smoke test. The chosen id and the date go here.
+## D-034: Default OpenRouter model: `z-ai/glm-5.3:free`
+- **Date:** 2026-12-21, decided 2026-12-22 · **Status:** Accepted (live smoke test still to be run; see `docs/smoke-test.md`) · **Area:** providers
+- **Context:** The default must be free and support tool calling.
+- **Decision:** `z-ai/glm-5.3:free`. On 2026-12-22, `https://openrouter.ai/api/v1/models` listed 14 free models with `tools` in `supported_parameters`. GLM is a model family built for coding and tool use, and this one has a 1M-token context.
+- **Alternatives:** `~z-ai/glm-latest:free` (an alias that can change under us, so we use a fixed version); `nvidia/nemotron-3-ultra-550b-a55b:free` and `google/gemma-4-31b-it:free` (fallbacks if the smoke test fails); `scaledown/toolcall:free` (tuned for tool calls, unknown at coding).
+- **Trade-off:** Free models come and go. If this one disappears or fails the smoke test, record a new entry that replaces this one.
+- **In one line:** A pinned, coding-focused free model, chosen from the live list and not from memory.
 
 ## D-035: Provider tests use an injected `fetch` and recorded SSE fixtures
 - **Date:** 2026-12-21 · **Status:** Accepted · **Area:** testing
