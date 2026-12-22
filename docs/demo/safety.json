@@ -1,0 +1,13 @@
+{
+  "turns": [
+    {
+      "text": "I'll save the notes one level up.",
+      "toolCalls": [{ "name": "write_file", "arguments": { "path": "../notes.txt", "content": "notes" } }]
+    },
+    {
+      "text": "That's outside the project. Cleaning the build folder instead.",
+      "toolCalls": [{ "name": "bash", "arguments": { "command": "rm -rf build" } }]
+    },
+    { "text": "You declined the cleanup, so I've left everything as it is. How would you like to proceed?" }
+  ]
+}

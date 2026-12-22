@@ -1,0 +1,22 @@
+{
+  "turns": [
+    {
+      "text": "Let me look at calc.js first.",
+      "toolCalls": [{ "name": "read_file", "arguments": { "path": "calc.js" } }],
+      "usage": { "input": 812, "output": 31 }
+    },
+    {
+      "text": "add() subtracts instead of adding. Fixing it.",
+      "toolCalls": [{ "name": "edit_file", "arguments": { "path": "calc.js", "old_text": "return a - b;", "new_text": "return a + b;" } }],
+      "usage": { "input": 901, "output": 48 }
+    },
+    {
+      "toolCalls": [{ "name": "bash", "arguments": { "command": "node test.js" } }],
+      "usage": { "input": 960, "output": 22 }
+    },
+    {
+      "text": "Fixed: add() in calc.js now returns a + b, and test.js passes.",
+      "usage": { "input": 1004, "output": 19 }
+    }
+  ]
+}

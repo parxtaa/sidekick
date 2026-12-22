@@ -385,3 +385,11 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Decision:** While walking up past missing parts, `resolveInProject` checks each with `lstat`. If one is a symlink, its target doesn't exist and the path is refused. This adds to D-025 without replacing it.
 - **Trade-off:** A dangling link that points inside the project is refused too; that's rare and harmless.
 - **In one line:** If we can't see where a link leads, we don't follow it.
+
+## D-057: README screenshots are real output of scripted sessions
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** docs
+- **Context:** The README needs pictures of sidekick at work, but no paid key is allowed (D-004) and a free model's output changes from run to run.
+- **Decision:** The screenshots in `docs/screenshots/` are the verbatim terminal output of the built CLI running the scripts in `docs/demo/` with `--provider scripted`. Only colour is added, by line type (tool lines, prompts, errors). The README says that the sessions are scripted, and anyone can reproduce them.
+- **Alternatives:** A real free-model session: more convincing, but not reproducible and not possible without a key on the build machine. Hand-drawn mock-ups: they could drift from what the program prints.
+- **Trade-off:** The screenshots show what the harness does, not how well a particular model codes. A real-model GIF is planned for the release (design, week 4).
+- **In one line:** Every picture in the README is something the program actually printed.
