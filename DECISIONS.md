@@ -313,3 +313,14 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** Keep D-005 (slower, owner writes both), or the owner writes only the loop.
 - **Trade-off:** The owner learns the core by reading and reviewing instead of writing.
 - **In one line:** The owner reviews everything; nobody's hand is reserved for a file.
+
+## D-048: Provider wiring details
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** providers
+- **Decision:**
+  - `--base-url` also overrides the OpenRouter and Ollama defaults, for example Ollama on another machine.
+  - `--provider custom` needs `--model` as well as `--base-url`: there's no sensible default.
+  - OpenRouter requests carry `X-Title: sidekick`, so usage shows up under the app name in its dashboard.
+  - Tool-call names are joined from fragments, like arguments, because some servers split names too.
+  - A missing call id falls back to `call_<index>`.
+  - Error bodies are cut to 2,000 characters.
+- **Trade-off:** None worth noting; these are small defaults.
