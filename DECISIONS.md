@@ -393,3 +393,11 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** A real free-model session: more convincing, but not reproducible and not possible without a key on the build machine. Hand-drawn mock-ups: they could drift from what the program prints.
 - **Trade-off:** The screenshots show what the harness does, not how well a particular model codes. A real-model GIF is planned for the release (design, week 4).
 - **In one line:** Every picture in the README is something the program actually printed.
+
+## D-058: Node 22 types for development, Node 20 still supported at run time
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** tooling
+- **Context:** vitest 5 accepts `@types/node` 22 or 24 and newer, but `package.json` asked for 20, so `npm install` and `npm ci` stopped with a dependency conflict on a fresh clone.
+- **Decision:** `@types/node` moves to `^22.0.0`. The supported version stays Node.js 20 or newer (D-002). The build and test tools need more: tsup 9 needs Node.js 22.18 or newer, and vitest 5 needs 22.12, so the README asks for 22.18 to install from source.
+- **Alternatives:** An older vitest that accepts the Node 20 types: keeps the types and the supported version equal, but holds the test runner back. Telling people to use `--legacy-peer-deps`: hides the conflict and makes every reader pay for it.
+- **Trade-off:** The type checker no longer catches an API that exists in Node 22 but not in Node 20, and neither the build nor the tests can run on Node 20, so Node 20 support is not tested.
+- **In one line:** A fresh clone must install with plain `npm install`.
