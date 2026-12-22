@@ -1,0 +1,6 @@
+{
+  "turns": [
+    { "text": "I'll create it.", "toolCalls": [{ "name": "write_file", "arguments": { "path": "hello.txt", "content": "hi\n" } }] },
+    { "text": "Done." }
+  ]
+}

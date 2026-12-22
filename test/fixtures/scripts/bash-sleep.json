@@ -1,0 +1,6 @@
+{
+  "turns": [
+    { "toolCalls": [{ "name": "bash", "arguments": { "command": "sleep 30 & echo $! > child.pid; wait" } }] },
+    { "text": "Done." }
+  ]
+}
