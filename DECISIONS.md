@@ -270,14 +270,6 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 
 ---
 
-## D-058: Public repository; `main` changes only through pull requests
-- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** process
-- **Context:** GitHub only allows branch protection on private repositories for paid accounts, and nothing stopped a direct or force push to `main`.
-- **Decision:** The repository is public. `main` is protected. Every change arrives through a pull request, and the rule applies to admins too. Force pushes and deleting the branch are blocked. Merging needs no approving review, because GitHub doesn't let an author approve their own pull request and the project has one maintainer. No status checks are required yet, because there's no CI.
-- **Alternatives:** GitHub Pro to keep the repository private: costs money for no project benefit. Requiring one approval: would block the sole maintainer from merging.
-- **Trade-off:** Code and history are visible to everyone (private files stay git-ignored, D-041). Without CI, a pull request can be merged with failing tests. Add a required check once CI exists.
-- **In one line:** `main` only changes through a pull request, and the repository is public because that's what makes free protection possible.
-
 ## Open questions
 
 - None right now. (Q-1, about committing the design doc, was resolved by D-041.)
@@ -401,3 +393,11 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** A real free-model session: more convincing, but not reproducible and not possible without a key on the build machine. Hand-drawn mock-ups: they could drift from what the program prints.
 - **Trade-off:** The screenshots show what the harness does, not how well a particular model codes. A real-model GIF is planned for the release (design, week 4).
 - **In one line:** Every picture in the README is something the program actually printed.
+
+## D-058: Public repository; `main` changes only through pull requests
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** process
+- **Context:** GitHub only allows branch protection on private repositories for paid accounts, and nothing stopped a direct or force push to `main`.
+- **Decision:** The repository is public. `main` is protected. Every change arrives through a pull request, and the rule applies to admins too. Force pushes and deleting the branch are blocked. Merging needs no approving review, because GitHub doesn't let an author approve their own pull request and the project has one maintainer. No status checks are required yet, because there's no CI.
+- **Alternatives:** GitHub Pro to keep the repository private: costs money for no project benefit. Requiring one approval: would block the sole maintainer from merging.
+- **Trade-off:** Code and history are visible to everyone (private files stay git-ignored, D-041). Without CI, a pull request can be merged with failing tests. Add a required check once CI exists.
+- **In one line:** `main` only changes through a pull request, and the repository is public because that's what makes free protection possible.
