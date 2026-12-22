@@ -1,6 +1,6 @@
 # sidekick
 
-A terminal coding agent you keep a hand on. It reads, edits and runs code in your project with any OpenAI-compatible model, asks before anything risky, and never touches files outside the project folder. It is built to run at zero cost: on free OpenRouter models, on a local Ollama model, or on a scripted fake model for development.
+A terminal coding agent you keep a hand on. It reads, edits and runs code in your project with any OpenAI-compatible model, asks before every edit and command, and keeps its file tools inside the project folder. It is built to run at zero cost: on free OpenRouter models, on a local Ollama model, or on a scripted fake model for development.
 
 ![sidekick fixing a bug: it reads calc.js, asks before editing it, asks before running the test, then reports the fix](docs/screenshots/fix-bug.png)
 
@@ -10,7 +10,7 @@ A terminal coding agent you keep a hand on. It reads, edits and runs code in you
 
 - **Works with any OpenAI-compatible chat API.** Presets for OpenRouter and Ollama, or any other endpoint by URL. Streaming is parsed by hand with `fetch`; there is no vendor SDK.
 - **Asks before it acts.** Reading files is free; writing, editing and shell commands each need a `y`. A "no" goes back to the model as a result, so it changes course instead of crashing. There is no flag to skip every prompt.
-- **Stays in the project folder.** Every path is resolved, symlinks included, and anything that leads outside the folder is refused.
+- **Keeps its file tools in the project folder.** Every path they get is resolved, symlinks included, and anything that leads outside the folder is refused. Shell commands start in the project folder but are not confined to it, so read each one before you approve it.
 - **Keeps your keys to itself.** API keys come only from environment variables, are never written to disk, and are removed from the environment of the commands it runs.
 - **Recovers from its own mistakes.** Unknown tools, bad arguments, edits that don't match and failed commands all go back to the model as readable errors.
 
@@ -22,10 +22,10 @@ The project folder limit and the permission prompt, in a scripted session:
 
 ## Install
 
-sidekick needs Node.js 20 or newer. Until it is published, install it from source:
+sidekick runs on Node.js 20 or newer. Until it is published, install it from source, which needs Node.js 22.18 or newer for the build tools (D-058):
 
 ```bash
-git clone <this repository> sidekick
+git clone https://github.com/parxtaa/sidekick.git
 cd sidekick
 npm install
 npm run build
@@ -92,6 +92,8 @@ npm test            # 110 tests; scripted fake model only, no network, no keys
 npm run typecheck
 npm run build
 ```
+
+Building and testing need Node.js 22.18 or newer (D-058).
 
 Before changing anything, read [AGENTS.md](AGENTS.md) (the working rules) and [DECISIONS.md](DECISIONS.md). Every choice that someone could reasonably have made differently gets an entry in DECISIONS.md, in the same commit as the code.
 
