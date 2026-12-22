@@ -352,3 +352,36 @@ Sources: entries D-001 to D-018 come from the design ([docs/design.md](docs/desi
 - **Alternatives:** Printing every tool result: noisy, and file contents would scroll past.
 - **Trade-off:** Users can't see what a successful `read_file` or `bash` returned (week 2's diffs and output display can revisit this).
 - **In one line:** The terminal shows what the agent is doing, not everything it reads.
+
+## D-052: `bash` commands don't get sidekick's API keys
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** tools
+- **Context:** Final review: commands inherited `OPENROUTER_API_KEY` and `SIDEKICK_API_KEY`. A prompt injection in a repo file could get the model to print or send them, for example `env > notes.txt`, or the same thing disguised.
+- **Decision:** `bash` runs with our environment minus the variables in `SECRET_ENV_VARS`. Everything else (`PATH`, `HOME`, other tools' variables) is passed through.
+- **Alternatives:** An empty or minimal environment: safer, but breaks ordinary commands like `npm test`.
+- **Trade-off:** A command can't call OpenRouter with our key, and shouldn't need to.
+- **In one line:** The agent's own credentials never reach the code the model writes.
+
+## D-053: An empty model reply is stored as `''`
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** agent loop
+- **Context:** Final review: free models sometimes reply with nothing. We stored `content: null` without `tool_calls`, which the chat format doesn't allow, so every later request in the chat could fail with HTTP 400.
+- **Decision:** `content` is `null` only when the reply has tool calls and no text. Otherwise it's the text, even if empty.
+
+## D-054: Network failures become `ProviderError` with their cause
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** providers
+- **Context:** Final review: a refused connection showed only `error: fetch failed`, and a dropped stream escaped as a plain `TypeError`.
+- **Decision:** Failures from `fetch` become `ProviderError("could not reach <url>: … (CODE)")`. Failures while reading the stream become `ProviderError("connection lost while streaming the reply: …")`. Our own `ProviderError`s and `AbortError` (cancellation) pass through unchanged. Week-2 retries can rely on `ProviderError` for every provider failure.
+
+## D-055: Minimal Ctrl+C for Milestone 1: stop everything and exit 130
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** cli
+- **Context:** Final review: in a terminal, readline swallowed Ctrl+C, so the agent kept going, and `bash` commands, being in their own process group (D-028), would be left running after sidekick exited.
+- **Decision:** Ctrl+C (readline's `SIGINT` in a terminal, the process's `SIGINT` otherwise) kills every running command's process group, prints `interrupted` and exits with 130. `bash` keeps a set of running commands for this, and `killRunningCommands()` also runs on process exit.
+- **Alternatives:** The design's two-stage Ctrl+C (first press cancels the step, second exits) is still the goal for week 2 (D-015); this is the safe minimum until then.
+- **Trade-off:** One Ctrl+C ends the whole session for now.
+- **In one line:** Interrupting the agent must never leave a process behind.
+
+## D-056: Dangling symlinks are refused by the path guard
+- **Date:** 2026-12-22 · **Status:** Accepted · **Area:** tools
+- **Context:** Final review: `realpath` reports a dangling symlink as missing, so D-025's "nearest existing ancestor" walk accepted `link -> /outside/new.txt`, and `write_file` then created a file outside the project.
+- **Decision:** While walking up past missing parts, `resolveInProject` checks each with `lstat`. If one is a symlink, its target doesn't exist and the path is refused. This adds to D-025 without replacing it.
+- **Trade-off:** A dangling link that points inside the project is refused too; that's rare and harmless.
+- **In one line:** If we can't see where a link leads, we don't follow it.

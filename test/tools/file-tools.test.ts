@@ -116,3 +116,18 @@ test('file tools refuse paths outside the project', async () => {
     /outside the project/,
   );
 });
+
+test('every file tool refuses symlinks that lead outside the project', async () => {
+  const { mkdtemp: mk, symlink, writeFile: wf } = await import('node:fs/promises');
+  const outside = await mk(path.join(tmpdir(), 'sk-outside-'));
+  await wf(path.join(outside, 'secret.txt'), 'secret');
+  await symlink(outside, path.join(root, 'dirlink'));
+  await symlink(path.join(outside, 'new.txt'), path.join(root, 'dangling'));
+  const out = /outside the project|symlink/;
+  await expect(readFileTool.run({ path: 'dirlink/secret.txt' }, ctx)).rejects.toThrow(out);
+  await expect(writeFileTool.run({ path: 'dirlink/secret.txt', content: 'x' }, ctx)).rejects.toThrow(out);
+  await expect(editFileTool.run({ path: 'dirlink/secret.txt', old_text: 'secret', new_text: 'x' }, ctx)).rejects.toThrow(out);
+  await expect(writeFileTool.run({ path: 'dangling', content: 'pwned' }, ctx)).rejects.toThrow(out);
+  await expect(access(path.join(outside, 'new.txt'))).rejects.toThrow(); // nothing was written outside
+  expect(await readFile(path.join(outside, 'secret.txt'), 'utf8')).toBe('secret');
+});

@@ -240,3 +240,12 @@ test('lets provider errors end the turn', async () => {
   const { messages, opts } = setup({ turns: [] }); // the script is exhausted at once
   await expect(runTurn(messages, 'go', opts)).rejects.toThrow(/script exhausted/);
 });
+
+test('stores an empty reply as empty text, not null', async () => {
+  // The chat format allows null content only next to tool_calls; a stored
+  // null without them makes every later request fail.
+  const { messages, opts } = setup({ turns: [{}] });
+  const result = await runTurn(messages, 'go', opts);
+  expect(result.stop).toBe('done');
+  expect(messages.at(-1)).toEqual({ role: 'assistant', content: '' });
+});

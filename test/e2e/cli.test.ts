@@ -1,5 +1,5 @@
 // Runs the built CLI as a user would, against the scripted fake model.
-import { execSync, spawnSync } from 'node:child_process';
+import { execSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -71,3 +71,20 @@ test('--help prints usage and exits 0', () => {
   expect(r.status).toBe(0);
   expect(r.stdout).toMatch(/Usage: sidekick/);
 });
+
+test.skipIf(process.platform === 'win32')('Ctrl+C exits 130 and kills a running command', async () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'sk-e2e-'));
+  const child = spawn('node', [cli, '--provider', 'scripted', '--script', path.join(repo, 'test/fixtures/scripts/bash-sleep.json'), '-p', 'x'], { cwd });
+  child.stdin.write('y\n');
+  const pidFile = path.join(cwd, 'child.pid');
+  for (let i = 0; i < 100 && !existsSync(pidFile); i++) await new Promise((r) => setTimeout(r, 50));
+  await new Promise((r) => setTimeout(r, 100));
+  const code = await new Promise<number | null>((resolve) => {
+    child.on('exit', (c) => resolve(c));
+    child.kill('SIGINT');
+  });
+  expect(code).toBe(130);
+  const pid = Number(readFileSync(pidFile, 'utf8'));
+  await new Promise((r) => setTimeout(r, 100));
+  expect(() => process.kill(pid, 0)).toThrow(); // the command's background child is gone too
+}, 20_000);

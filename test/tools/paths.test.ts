@@ -45,3 +45,10 @@ test('allows a symlink that stays inside the root', async () => {
   await symlink(path.join(root, 'real'), path.join(root, 'alias'));
   expect(await resolveInProject(root, 'alias/f.txt')).toBe(path.join(realRoot, 'real/f.txt'));
 });
+
+test('refuses a dangling symlink that points outside the root', async () => {
+  const outside = await mkdtemp(path.join(tmpdir(), 'sk-outside-'));
+  await symlink(path.join(outside, 'stolen.txt'), path.join(root, 'link')); // target does not exist yet
+  await expect(resolveInProject(root, 'link')).rejects.toThrow(/outside the project|symlink/);
+  await expect(resolveInProject(root, 'link/x.txt')).rejects.toThrow(/outside the project|symlink/);
+});

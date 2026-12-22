@@ -74,8 +74,9 @@ export async function runTurn(messages: Message[], userText: string, opts: Agent
     }
 
     // Text and tool calls from one reply belong in one assistant message,
-    // or the next request is invalid.
-    const reply: Message = { role: 'assistant', content: text === '' ? null : text };
+    // or the next request is invalid. Content may be null only next to tool
+    // calls; an empty reply is stored as '' (D-053).
+    const reply: Message = { role: 'assistant', content: text === '' && calls.length > 0 ? null : text };
     if (calls.length > 0) reply.tool_calls = calls;
     messages.push(reply);
 

@@ -113,3 +113,36 @@ test('passes the abort signal to fetch', async () => {
   await collect(new OpenAICompatProvider({ baseUrl: 'https://x/v1', fetch: fn }).stream({ ...req, signal: ac.signal }));
   expect(got).toBe(ac.signal);
 });
+
+test('turns a failed connection into ProviderError with the cause', async () => {
+  const fn = (async () => {
+    throw new TypeError('fetch failed', { cause: Object.assign(new Error('connect'), { code: 'ECONNREFUSED' }) });
+  }) as unknown as typeof fetch;
+  const err = await collect(new OpenAICompatProvider({ baseUrl: 'http://localhost:11434/v1', fetch: fn }).stream(req)).catch((e) => e);
+  expect(err).toBeInstanceOf(ProviderError);
+  expect(err.message).toMatch(/ECONNREFUSED/);
+  expect(err.message).toMatch(/localhost:11434/);
+});
+
+test('turns a connection dropped mid-stream into ProviderError', async () => {
+  const enc = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(c) {
+      c.enqueue(enc.encode('data: {"choices":[{"index":0,"delta":{"content":"Hi"}}]}\n\n'));
+      c.error(new TypeError('terminated'));
+    },
+  });
+  const fn = (async () => new Response(body)) as unknown as typeof fetch;
+  const err = await collect(new OpenAICompatProvider({ baseUrl: 'https://x/v1', fetch: fn }).stream(req)).catch((e) => e);
+  expect(err).toBeInstanceOf(ProviderError);
+  expect(err.message).toMatch(/connection/);
+});
+
+test('lets a cancellation through unchanged', async () => {
+  const fn = (async () => {
+    throw new DOMException('This operation was aborted', 'AbortError');
+  }) as unknown as typeof fetch;
+  const err = await collect(new OpenAICompatProvider({ baseUrl: 'https://x/v1', fetch: fn }).stream(req)).catch((e) => e);
+  expect(err).not.toBeInstanceOf(ProviderError);
+  expect(err.name).toBe('AbortError');
+});

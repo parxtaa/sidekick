@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline';
 import { runTurn, type AgentUI, type Approver } from '../agent/loop';
 import { buildSystemPrompt, loadProjectNotes } from '../agent/system-prompt';
 import { resolveProvider } from '../providers/presets';
+import { killRunningCommands } from '../tools/bash';
 import { builtinTools } from '../tools/index';
 import type { Message } from '../types';
 import { parseCliArgs, UsageError, USAGE, type CliOptions } from './args';
@@ -50,6 +51,16 @@ async function main(argv: string[]): Promise<number> {
   // async iterator buffers lines, so piped input (`printf 'y\n' | sidekick`) works.
   const rl = createInterface({ input: process.stdin, output: process.stderr, terminal: process.stdin.isTTY ?? false });
   const lines = rl[Symbol.asyncIterator]();
+
+  // Ctrl+C: stop any running command (with its children) and exit 130 (D-055).
+  // In a terminal, readline catches Ctrl+C; otherwise it arrives as SIGINT.
+  const interrupt = () => {
+    killRunningCommands();
+    process.stderr.write('\ninterrupted\n');
+    process.exit(130);
+  };
+  rl.on('SIGINT', interrupt);
+  process.on('SIGINT', interrupt);
   const ask = async (prompt: string): Promise<string | undefined> => {
     process.stderr.write(prompt);
     const next = await lines.next();
@@ -126,6 +137,9 @@ class Output implements AgentUI {
     this.midLine = false;
   }
 }
+
+// Never leave a command running behind us, however we exit.
+process.on('exit', killRunningCommands);
 
 main(process.argv.slice(2)).then(
   (code) => {

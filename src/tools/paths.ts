@@ -1,4 +1,4 @@
-import { realpath } from 'node:fs/promises';
+import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { ToolError } from './types';
 
@@ -19,6 +19,11 @@ export async function resolveInProject(root: string, p: string): Promise<string>
       break;
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+      // realpath says "missing" for a dangling symlink too. Writing through one
+      // would create its target, which may be outside the project, so refuse it.
+      if (await isSymlink(existing)) {
+        throw new ToolError(`path "${p}" goes through a symlink whose target does not exist`);
+      }
       const parent = path.dirname(existing);
       if (parent === existing) break; // reached the filesystem root
       rest.unshift(path.basename(existing));
@@ -32,4 +37,12 @@ export async function resolveInProject(root: string, p: string): Promise<string>
     throw new ToolError(`path "${p}" is outside the project folder`);
   }
   return resolved;
+}
+
+async function isSymlink(p: string): Promise<boolean> {
+  try {
+    return (await lstat(p)).isSymbolicLink();
+  } catch {
+    return false; // really missing
+  }
 }

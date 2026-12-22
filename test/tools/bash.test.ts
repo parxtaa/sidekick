@@ -2,7 +2,7 @@ import { mkdtemp, readFile, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, expect, test } from 'vitest';
-import { bashTool } from '../../src/tools/bash';
+import { bashTool, killRunningCommands } from '../../src/tools/bash';
 import { builtinTools } from '../../src/tools/index';
 import type { ToolContext } from '../../src/tools/types';
 
@@ -73,4 +73,31 @@ test('bash asks first and summarizes as the command', () => {
 
 test('builtinTools lists the four tools', () => {
   expect(builtinTools().map((t) => t.name)).toEqual(['read_file', 'write_file', 'edit_file', 'bash']);
+});
+
+test.skipIf(!posix)('does not pass API keys to commands', async () => {
+  const saved = { a: process.env.OPENROUTER_API_KEY, b: process.env.SIDEKICK_API_KEY };
+  process.env.OPENROUTER_API_KEY = 'secret-a';
+  process.env.SIDEKICK_API_KEY = 'secret-b';
+  try {
+    const out = await bashTool.run({ command: 'echo "[$OPENROUTER_API_KEY][$SIDEKICK_API_KEY][${HOME:+home}]"' }, ctx);
+    expect(out).toContain('[][][home]'); // keys gone, the rest of the environment kept
+  } finally {
+    for (const [k, v] of [['OPENROUTER_API_KEY', saved.a], ['SIDEKICK_API_KEY', saved.b]] as const) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test.skipIf(!posix)('killRunningCommands stops every running command and its children', async () => {
+  const running = bashTool.run({ command: 'sleep 30 & echo $! > child.pid; wait' }, ctx);
+  await new Promise((r) => setTimeout(r, 300));
+  const t0 = Date.now();
+  killRunningCommands();
+  const out = await running;
+  expect(out).toMatch(/cancelled/);
+  expect(Date.now() - t0).toBeLessThan(3000);
+  const pid = Number(await readFile(path.join(root, 'child.pid'), 'utf8'));
+  expect(() => process.kill(pid, 0)).toThrow();
 });
